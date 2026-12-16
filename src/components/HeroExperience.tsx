@@ -15,7 +15,7 @@ interface HeroExperienceProps {
 }
 
 const TABS: Array<{ id: HeroTab; code: string; label: string; icon: React.ReactNode }> = [
-  { id: 'origin', code: '01', label: 'GC Story', icon: <MessageCircle className="h-3.5 w-3.5" /> },
+  { id: 'origin', code: '01', label: 'Our Story', icon: <MessageCircle className="h-3.5 w-3.5" /> },
   { id: 'qualities', code: '02', label: 'Why You', icon: <Heart className="h-3.5 w-3.5" /> },
   { id: 'cake', code: '03', label: 'Birthday Cake', icon: <Cake className="h-3.5 w-3.5" /> },
   { id: 'letter', code: '04', label: 'Your Letter', icon: <Mail className="h-3.5 w-3.5" /> },

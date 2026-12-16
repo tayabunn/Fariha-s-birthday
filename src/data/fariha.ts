@@ -17,7 +17,7 @@ export interface QualityCard {
   title: string;
   tagline: string;
   description: string;
-  accent: 'amber' | 'coral' | 'gc';
+  accent: 'amber' | 'coral' | 'mint';
   metric: string;
 }
 
@@ -35,7 +35,7 @@ export const BIRTHDAY_CONFIG = {
   birthdayDay: 23, // 23rd
   birthdayLabel: 'December 23',
   prologue: {
-    groupName: '#that-random-gc',
+    groupName: '#that-random-chat',
     pingTime: 'DEC 23 · BIRTHDAY EDITION',
     teaser: 'Hey bro — I built a birthday keepsake for you instead of sending a plain text.',
     cta: 'Unwrap your wish',
@@ -49,12 +49,12 @@ export const BIRTHDAY_CONFIG = {
     {
       id: 'beat-01',
       chapter: '01 / THE ACCIDENT',
-      timestamp: 'DAY 01 · SOME RANDOM GC',
+      timestamp: 'DAY 01 · RANDOM GROUP CHAT',
       tag: 'Unexpected Spawn',
       title: 'Nobody joins a group chat expecting to find a real friend.',
       body: 'Most group chats are just noise, half-finished memes, and people talking past each other. Meeting you there wasn’t on my bingo card—it was completely out of nowhere, and honestly the best plot twist.',
       chatPreview: {
-        sender: 'GC Thread',
+        sender: 'Group Chat',
         message: 'wait why is everyone awake rn',
         reply: 'bro idk anymore lol',
       },
@@ -77,7 +77,7 @@ export const BIRTHDAY_CONFIG = {
       chapter: '03 / UPGRADED TO BRO',
       timestamp: 'DEC 23 · FOREVER PACT',
       tag: 'Permanent Status',
-      title: 'From "someone from the gc" to my actual bro.',
+      title: 'From "someone from the group chat" to my actual bro.',
       body: 'You’re the friend I don’t have to pretend around. Calling you "bro" isn’t just a nickname—it means you’re family-tier loyal in my book.',
       chatPreview: {
         sender: 'Buddy Status',
@@ -111,7 +111,7 @@ export const BIRTHDAY_CONFIG = {
       tagline: 'Certified "Bro" Energy.',
       description:
         'Funny when life’s messy, grounded when things get heavy. You’re the kind of friend people hope they stumble across once in a lifetime.',
-      accent: 'gc',
+      accent: 'mint',
       metric: 'UPTIME: FOREVER',
     },
   ] satisfies QualityCard[],
@@ -148,14 +148,14 @@ export const BIRTHDAY_CONFIG = {
     {
       id: 'candle-forever',
       label: 'Forever',
-      wish: 'May this unexpected GC friendship never, ever fade out.',
+      wish: 'May this unexpected friendship never, ever fade out.',
     },
   ] satisfies CandleItem[],
   letter: {
     salutation: 'Dear Fariha (Bro),',
     paragraphs: [
       'Happy Birthday, buddy. December 23rd deserves more than a rushed message buried in a chat thread, so I wanted to build you a little corner of the internet that belongs only to you.',
-      'It still makes me smile how randomly we met in that GC—two people who had no idea they were about to gain one of their favorite humans. Out of all the chaotic messages that could’ve scrolled past, finding a friend like you was pure luck.',
+      'It still makes me smile how randomly we met in that group chat—two people who had no idea they were about to gain one of their favorite humans. Out of all the chaotic messages that could’ve scrolled past, finding a friend like you was pure luck.',
       'Thank you for being so effortlessly empathetic and genuinely kind. You’re the kind of person who makes heavy days lighter just by showing up and being yourself. Never lose that softness or that humor.',
       'Whatever comes next in life—new chapters, busy weeks, quiet days—I genuinely hope our friendship lasts forever. Happy 23rd of December, bro. Have the happiest year ahead.',
     ],

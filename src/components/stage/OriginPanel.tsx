@@ -84,7 +84,7 @@ export const OriginPanel: React.FC<OriginPanelProps> = ({ onNext }) => {
               Next chapter beat →
             </button>
           ) : (
-            <span className="text-xs font-mono text-[#5EEAD4]">GC → Forever locked</span>
+            <span className="text-xs font-mono text-[#5EEAD4]">Strangers → Forever locked</span>
           )}
         </div>
 
