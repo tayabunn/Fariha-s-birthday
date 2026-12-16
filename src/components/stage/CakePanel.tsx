@@ -138,9 +138,6 @@ export const CakePanel: React.FC<CakePanelProps> = ({
                         : 'bg-gradient-to-b from-[#5EEAD4] to-[#0D9488]'
                     }`}
                   />
-                  <span className="mt-1.5 font-mono text-[9px] uppercase tracking-wider text-[#FDF8F0]/65">
-                    {candle.label}
-                  </span>
                 </button>
               );
             })}
