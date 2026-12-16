@@ -37,7 +37,7 @@ export const BIRTHDAY_CONFIG = {
   prologue: {
     groupName: '#that-random-chat',
     pingTime: 'DEC 23 · BIRTHDAY EDITION',
-    teaser: 'Hey bro — I built a birthday keepsake for you instead of sending a plain text.',
+    teaser: 'Hey bro — I built a birthday keepsake for you.',
     cta: 'Unwrap your wish',
   },
   hero: {
