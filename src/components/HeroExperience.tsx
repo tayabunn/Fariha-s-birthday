@@ -90,9 +90,9 @@ export const HeroExperience: React.FC<HeroExperienceProps> = ({ entered }) => {
 
       <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-center text-center">
         {/* Wide Single-Line Monumental Display Title */}
-        <h1 className="w-full font-display tracking-[-0.035em] leading-[1.02]">
+        <h1 className="w-full font-display tracking-[-0.035em] leading-[1.24]">
           <span className="reveal-mask block w-full py-2">
-            <span className="hero-line-inner text-gold-foil inline-block pr-3 text-[clamp(2.75rem,5.8vw,6.15rem)] font-bold italic md:whitespace-nowrap">
+            <span className="hero-line-inner text-gold-foil inline-block px-3 py-2 text-[clamp(2.75rem,5.8vw,6.15rem)] font-bold italic md:whitespace-nowrap">
               {BIRTHDAY_CONFIG.hero.headlineTop} {BIRTHDAY_CONFIG.hero.headlineName}
             </span>
           </span>
