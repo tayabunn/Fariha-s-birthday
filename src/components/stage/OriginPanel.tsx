@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ArrowRight, MessageCircle, Sparkles } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowRight, MessageCircle, Pause, Play, Sparkles } from 'lucide-react';
 import { BIRTHDAY_CONFIG } from '../../data/fariha';
 import { soundEngine } from '../../utils/sound';
 
@@ -9,11 +9,30 @@ interface OriginPanelProps {
 
 export const OriginPanel: React.FC<OriginPanelProps> = ({ onNext }) => {
   const [beatIdx, setBeatIdx] = useState(0);
+  const [playingVoice, setPlayingVoice] = useState(false);
+  const timerRef = useRef<number | null>(null);
   const beat = BIRTHDAY_CONFIG.originStory[beatIdx];
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) window.clearTimeout(timerRef.current);
+    };
+  }, []);
 
   const handleSelectBeat = (idx: number) => {
     soundEngine.playSoftPop(520 + idx * 60);
     setBeatIdx(idx);
+  };
+
+  const handleToggleVoiceNote = () => {
+    if (playingVoice) {
+      if (timerRef.current) window.clearTimeout(timerRef.current);
+      setPlayingVoice(false);
+      return;
+    }
+    setPlayingVoice(true);
+    soundEngine.playFullBirthdaySong();
+    timerRef.current = window.setTimeout(() => setPlayingVoice(false), 5400);
   };
 
   return (
@@ -55,12 +74,42 @@ export const OriginPanel: React.FC<OriginPanelProps> = ({ onNext }) => {
           </p>
         </div>
 
+        {/* Chat Preview + Mini Voice Note */}
         <div className="mt-5 rounded-2xl border border-[rgba(247,200,106,0.16)] bg-[#140C1C]/85 p-4">
-          <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-[#5EEAD4]">
-            <Sparkles className="h-3 w-3 text-[#F7C86A]" />
-            <span>{beat.chatPreview.sender}</span>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-[#5EEAD4]">
+              <Sparkles className="h-3 w-3 text-[#F7C86A]" />
+              <span>{beat.chatPreview.sender}</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleToggleVoiceNote}
+              className="inline-flex items-center gap-2 rounded-full border border-[rgba(247,200,106,0.28)] bg-[#231630] px-3 py-1 font-mono text-[10px] text-[#FFE7A8] transition-colors hover:border-[#F7C86A] cursor-pointer"
+            >
+              {playingVoice ? (
+                <Pause className="h-2.5 w-2.5 text-[#F7C86A]" />
+              ) : (
+                <Play className="h-2.5 w-2.5 fill-current text-[#F7C86A]" />
+              )}
+              <span>{playingVoice ? 'Playing chime...' : '0:06 Birthday chime'}</span>
+              <span className="flex items-end gap-0.5 h-2.5">
+                {[0.5, 1, 0.7, 0.9, 0.45].map((h, i) => (
+                  <span
+                    key={i}
+                    className={`w-0.5 rounded-full bg-[#F7C86A] transition-all duration-300 ${
+                      playingVoice ? 'animate-pulse' : ''
+                    }`}
+                    style={{
+                      height: playingVoice ? `${Math.round((i % 2 === 0 ? 1 : 0.6) * 10)}px` : `${Math.round(h * 8)}px`,
+                    }}
+                  />
+                ))}
+              </span>
+            </button>
           </div>
-          <div className="mt-2.5 space-y-2 text-xs sm:text-sm">
+
+          <div className="mt-3 space-y-2 text-xs sm:text-sm">
             <div className="inline-block max-w-[85%] rounded-2xl rounded-tl-sm bg-[#2A1D36] px-3.5 py-2 text-[#FDF8F0]/90">
               {beat.chatPreview.message}
             </div>
