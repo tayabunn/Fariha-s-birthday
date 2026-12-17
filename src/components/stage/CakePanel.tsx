@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { ArrowRight, RotateCcw, Sparkles, Wind } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowRight, Mic, MicOff, RotateCcw, Sparkles, Utensils, Wind } from 'lucide-react';
 import { BIRTHDAY_CONFIG } from '../../data/fariha';
 import { soundEngine } from '../../utils/sound';
 import { launchBirthdayCelebration, launchSpark } from '../../utils/celebration';
@@ -22,6 +22,15 @@ export const CakePanel: React.FC<CakePanelProps> = ({
   });
   const [smokedCandles, setSmokedCandles] = useState<Record<string, boolean>>({});
   const [celebrated, setCelebrated] = useState(ritualCompleted);
+  const [sliceCut, setSliceCut] = useState(false);
+  const [holdProgress, setHoldProgress] = useState(0);
+  const [micActive, setMicActive] = useState(false);
+  const [micUnsupported, setMicUnsupported] = useState(false);
+
+  const holdTimerRef = useRef<number | null>(null);
+  const holdTriggeredRef = useRef(false);
+  const micStreamRef = useRef<MediaStream | null>(null);
+  const micRafRef = useRef<number>(0);
 
   const litCount = Object.values(litCandles).filter(Boolean).length;
   const allOut = litCount === 0;
@@ -30,10 +39,24 @@ export const CakePanel: React.FC<CakePanelProps> = ({
     if (allOut && !celebrated) {
       setCelebrated(true);
       launchBirthdayCelebration();
-      soundEngine.playBirthdayMelody();
+      soundEngine.playFullBirthdaySong();
       onWishCompleted();
     }
   }, [allOut, celebrated, onWishCompleted]);
+
+  const stopMic = () => {
+    if (micRafRef.current) cancelAnimationFrame(micRafRef.current);
+    micStreamRef.current?.getTracks().forEach((t) => t.stop());
+    micStreamRef.current = null;
+    setMicActive(false);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (holdTimerRef.current) window.clearInterval(holdTimerRef.current);
+      stopMic();
+    };
+  }, []);
 
   const extinguish = (id: string, xRatio = 0.65, yRatio = 0.5) => {
     setLitCandles((prev) => (prev[id] ? { ...prev, [id]: false } : prev));
@@ -53,15 +76,98 @@ export const CakePanel: React.FC<CakePanelProps> = ({
       setLitCandles((prev) => ({ ...prev, [id]: true }));
       setSmokedCandles((prev) => ({ ...prev, [id]: false }));
       setCelebrated(false);
+      setSliceCut(false);
       soundEngine.playSoftPop(640);
     }
   };
 
   const blowAll = () => {
+    stopMic();
     const remaining = BIRTHDAY_CONFIG.candles.filter((c) => litCandles[c.id]);
     remaining.forEach((c, idx) => {
-      window.setTimeout(() => extinguish(c.id, 0.58 + idx * 0.08, 0.45), idx * 160);
+      window.setTimeout(() => extinguish(c.id, 0.44 + idx * 0.06, 0.48), idx * 150);
     });
+  };
+
+  const startHold = () => {
+    if (allOut) return;
+    holdTriggeredRef.current = false;
+    if (holdTimerRef.current) window.clearInterval(holdTimerRef.current);
+
+    const start = performance.now();
+    const duration = 550;
+    holdTimerRef.current = window.setInterval(() => {
+      const pct = Math.min(100, ((performance.now() - start) / duration) * 100);
+      setHoldProgress(pct);
+      if (pct >= 100) {
+        holdTriggeredRef.current = true;
+        if (holdTimerRef.current) window.clearInterval(holdTimerRef.current);
+        holdTimerRef.current = null;
+        setHoldProgress(0);
+        blowAll();
+      }
+    }, 16);
+  };
+
+  const endHold = () => {
+    if (holdTimerRef.current) {
+      window.clearInterval(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+    setHoldProgress(0);
+  };
+
+  const handleToggleMic = async () => {
+    if (micActive) {
+      stopMic();
+      return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setMicUnsupported(true);
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      micStreamRef.current = stream;
+      setMicActive(true);
+      setMicUnsupported(false);
+
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const ctx = new AudioCtx();
+      const source = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      source.connect(analyser);
+
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      const detect = () => {
+        analyser.getByteFrequencyData(data);
+        const avg = data.reduce((a, b) => a + b, 0) / data.length;
+        if (avg > 42) {
+          void ctx.close();
+          blowAll();
+          return;
+        }
+        micRafRef.current = requestAnimationFrame(detect);
+      };
+      micRafRef.current = requestAnimationFrame(detect);
+    } catch {
+      setMicUnsupported(true);
+      stopMic();
+    }
+  };
+
+  const handleCutSlice = (e: React.MouseEvent<HTMLButtonElement>) => {
+    if (sliceCut) return;
+    setSliceCut(true);
+    soundEngine.playFistBump();
+    const rect = e.currentTarget.getBoundingClientRect();
+    launchSpark(
+      (rect.left + rect.width / 2) / window.innerWidth,
+      (rect.top + rect.height / 2) / window.innerHeight
+    );
   };
 
   const relight = () => {
@@ -73,6 +179,7 @@ export const CakePanel: React.FC<CakePanelProps> = ({
     });
     setSmokedCandles({});
     setCelebrated(false);
+    setSliceCut(false);
   };
 
   const glowIntensity = litCount / BIRTHDAY_CONFIG.candles.length;
@@ -85,15 +192,14 @@ export const CakePanel: React.FC<CakePanelProps> = ({
             03 · Make a Wish
           </span>
           <span className="rounded-full border border-[rgba(247,200,106,0.25)] bg-[#F7C86A]/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-widest text-[#FFE7A8]">
-            {allOut ? 'Wishes Unlocked' : `${litCount} Candles Lit`}
+            {allOut ? (sliceCut ? 'Slice Served' : 'Wishes Unlocked') : `${litCount} Candles Lit`}
           </span>
         </div>
 
-        {/* Candlelit Luxury Cake Stage */}
-        <div className="relative mx-auto mt-3 max-w-[300px] px-4 pt-6 pb-4">
-          {/* Dynamic Candlelight Halo */}
+        {/* Candlelit Luxury Cake */}
+        <div className="relative mx-auto mt-3 max-w-[300px] px-4 pt-6 pb-3">
           <div
-            className="pointer-events-none absolute left-1/2 top-8 h-36 w-52 -translate-x-1/2 rounded-full blur-2xl transition-opacity duration-500"
+            className="pointer-events-none absolute left-1/2 top-6 h-36 w-52 -translate-x-1/2 rounded-full blur-2xl transition-opacity duration-500"
             style={{
               opacity: 0.12 + glowIntensity * 0.42,
               background: 'radial-gradient(circle, rgba(247,200,106,0.8) 0%, transparent 72%)',
@@ -117,8 +223,14 @@ export const CakePanel: React.FC<CakePanelProps> = ({
                       <>
                         <span className="absolute left-1/2 top-1 h-8 w-8 -translate-x-1/2 rounded-full bg-[#F7C86A]/45 blur-md" />
                         <span
-                          className="animate-flame absolute bottom-0.5 left-1/2 block h-7 w-3.5 rounded-t-full rounded-b-[45%] bg-gradient-to-t from-[#EF9B45] via-[#F7C86A] to-[#FFFBEB] shadow-[0_0_16px_rgba(247,200,106,0.95)]"
-                          style={{ animationDelay: `${idx * 0.22}s` }}
+                          className="animate-flame absolute bottom-0.5 left-1/2 block h-7 w-3.5 rounded-t-full rounded-b-[45%] bg-gradient-to-t from-[#EF9B45] via-[#F7C86A] to-[#FFFBEB] shadow-[0_0_16px_rgba(247,200,106,0.95)] transition-transform duration-150"
+                          style={{
+                            animationDelay: `${idx * 0.22}s`,
+                            transform:
+                              holdProgress > 0
+                                ? `translateX(-50%) skewX(${Math.round(holdProgress * 0.22)}deg) scaleY(${1 - holdProgress * 0.003})`
+                                : undefined,
+                          }}
                         >
                           <span className="absolute bottom-1 left-1/2 h-3.5 w-1.5 -translate-x-1/2 rounded-full bg-[#FFFFFF]" />
                         </span>
@@ -143,7 +255,6 @@ export const CakePanel: React.FC<CakePanelProps> = ({
             })}
           </div>
 
-          {/* Luxury Ivory & Velvet Cake */}
           <div className="relative z-10 -mt-1 mx-auto w-full max-w-[240px]">
             <div className="relative mx-auto h-8 w-[80%] rounded-t-2xl bg-gradient-to-b from-[#FFFDF9] to-[#F5E6D0] shadow-sm">
               <div className="absolute -bottom-2 inset-x-0 flex justify-around px-2">
@@ -166,7 +277,7 @@ export const CakePanel: React.FC<CakePanelProps> = ({
             </div>
             <div className="mx-auto -mt-1 flex h-10 w-[96%] items-center justify-center rounded-t-lg rounded-b-xl bg-gradient-to-r from-[#3D1D2F] via-[#542840] to-[#341828]">
               <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#FFE7A8]">
-                DEC 23 · FARIHA
+                {sliceCut ? 'FIRST SLICE · FOR FARIHA' : 'DEC 23 · FARIHA'}
               </span>
             </div>
             <div className="mx-auto mt-1 h-2 w-full rounded-full bg-gradient-to-r from-[#8D6428] via-[#F7C86A] to-[#8D6428]" />
@@ -174,7 +285,7 @@ export const CakePanel: React.FC<CakePanelProps> = ({
         </div>
 
         {/* Wish Cards */}
-        <div className="mt-4 grid gap-2 sm:grid-cols-3 text-left">
+        <div className="mt-3 grid gap-2 sm:grid-cols-3 text-left">
           {BIRTHDAY_CONFIG.candles.map((c) => {
             const unlocked = !litCandles[c.id];
             return (
@@ -199,25 +310,69 @@ export const CakePanel: React.FC<CakePanelProps> = ({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[rgba(247,200,106,0.14)] pt-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[rgba(247,200,106,0.14)] pt-3.5">
         {!allOut ? (
-          <button
-            type="button"
-            onClick={blowAll}
-            className="inline-flex items-center gap-2 rounded-full bg-gold-foil px-5 py-2.5 text-xs font-semibold text-[#1A1023] shadow-lg transition-transform hover:scale-[1.03] cursor-pointer"
-          >
-            <Wind className="h-3.5 w-3.5" />
-            <span>Blow out all candles</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onMouseDown={startHold}
+              onMouseUp={endHold}
+              onMouseLeave={endHold}
+              onTouchStart={startHold}
+              onTouchEnd={endHold}
+              onClick={() => {
+                if (!holdTriggeredRef.current) blowAll();
+              }}
+              className="relative inline-flex items-center gap-2 overflow-hidden rounded-full bg-gold-foil px-5 py-2.5 text-xs font-semibold text-[#1A1023] shadow-lg transition-transform hover:scale-[1.03] cursor-pointer"
+            >
+              <span
+                className="pointer-events-none absolute inset-y-0 left-0 bg-white/35 transition-[width] duration-75"
+                style={{ width: `${holdProgress}%` }}
+              />
+              <Wind className="relative h-3.5 w-3.5" />
+              <span className="relative">Tap or hold to blow</span>
+            </button>
+
+            {!micUnsupported && (
+              <button
+                type="button"
+                onClick={handleToggleMic}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 font-mono text-[11px] transition-colors cursor-pointer ${
+                  micActive
+                    ? 'border-[#5EEAD4] bg-[#5EEAD4]/15 text-[#5EEAD4]'
+                    : 'border-[rgba(247,200,106,0.25)] text-[#FDF8F0]/75 hover:border-[#F7C86A]'
+                }`}
+              >
+                {micActive ? <Mic className="h-3.5 w-3.5" /> : <MicOff className="h-3.5 w-3.5" />}
+                <span>{micActive ? 'Listening... blow!' : 'Use mic'}</span>
+              </button>
+            )}
+          </div>
         ) : (
-          <button
-            type="button"
-            onClick={relight}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(247,200,106,0.25)] px-4 py-2 text-xs font-mono text-[#FDF8F0]/85 hover:border-[#F7C86A] hover:text-[#F7C86A] cursor-pointer"
-          >
-            <RotateCcw className="h-3 w-3" />
-            <span>Relight candles</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleCutSlice}
+              disabled={sliceCut}
+              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                sliceCut
+                  ? 'border border-[#5EEAD4]/45 bg-[#5EEAD4]/15 text-[#5EEAD4]'
+                  : 'bg-gold-foil text-[#1A1023] shadow-md hover:scale-[1.03]'
+              }`}
+            >
+              <Utensils className="h-3.5 w-3.5" />
+              <span>{sliceCut ? 'First slice is yours, bro!' : 'Cut a slice'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={relight}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(247,200,106,0.25)] px-3.5 py-2 text-xs font-mono text-[#FDF8F0]/85 hover:border-[#F7C86A] hover:text-[#F7C86A] cursor-pointer"
+            >
+              <RotateCcw className="h-3 w-3" />
+              <span>Relight</span>
+            </button>
+          </div>
         )}
 
         <button
