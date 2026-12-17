@@ -17,8 +17,17 @@ export interface QualityCard {
   title: string;
   tagline: string;
   description: string;
+  backNote: string;
+  badge: string;
   accent: 'amber' | 'coral' | 'mint';
-  metric: string;
+}
+
+export interface OpenWhenNote {
+  id: string;
+  prompt: string;
+  title: string;
+  message: string;
+  tag: string;
 }
 
 export interface CandleItem {
@@ -93,8 +102,10 @@ export const BIRTHDAY_CONFIG = {
       tagline: 'You notice what others miss.',
       description:
         'You don’t just hear words—you catch the mood behind them. You make people feel understood without making them explain twice.',
+      backNote:
+        'Whenever things feel heavy, talking to you feels like exhaling. You genuinely care about people’s feelings—and that’s rare.',
+      badge: '24/7 Real Listener',
       accent: 'coral',
-      metric: 'SIGNAL: 100% PRESENT',
     },
     {
       index: '02',
@@ -102,8 +113,10 @@ export const BIRTHDAY_CONFIG = {
       tagline: 'Warmth with real backbone.',
       description:
         'Kindness these days is rare when it’s genuine. Yours isn’t loud or fake; it’s steady, gentle, and leaves everyone better off.',
+      backNote:
+        'You have this quiet way of making people feel safe and valued without ever expecting anything back. Never change that, bro.',
+      badge: 'Pure Gold Heart',
       accent: 'amber',
-      metric: 'CORE: PURE GOLD',
     },
     {
       index: '03',
@@ -111,28 +124,55 @@ export const BIRTHDAY_CONFIG = {
       tagline: 'Certified "Bro" Energy.',
       description:
         'Funny when life’s messy, grounded when things get heavy. You’re the kind of friend people hope they stumble across once in a lifetime.',
+      backNote:
+        'No pretending, no awkward silence, just real friendship. Out of everyone I could have met, glad it was you.',
+      badge: 'Lifetime Bro Status',
       accent: 'mint',
-      metric: 'UPTIME: FOREVER',
     },
   ] satisfies QualityCard[],
-  codeCard: {
-    filename: 'fariha.birthday.ts',
-    lines: [
-      'const bro = {',
-      '  name: "Fariha",',
-      '  alias: ["Bro", "Buddy"],',
-      '  metIn: "an unexpected group chat",',
-      '  traits: ["empathetic", "kind", "irreplaceable"],',
-      '  birthday: "December 23",',
-      '  friendshipExpiry: null // forever',
-      '};',
+  openWhen: [
+    {
+      id: 'ow-tired',
+      prompt: 'Open when you’re exhausted',
+      title: 'Take a breath, bro.',
+      message:
+        'You carry so much for the people around you. Today—and every hard week—you are allowed to rest, turn your brain off, and let your friends show up for you instead.',
+      tag: 'Rest Mode',
+    },
+    {
+      id: 'ow-doubt',
+      prompt: 'Open when you doubt yourself',
+      title: 'You’re way stronger than you think.',
+      message:
+        'On days you feel small or behind, remember how effortlessly kind, sharp, and resilient you are. I’m always rooting for you from the front row.',
+      tag: 'Reminder',
+    },
+    {
+      id: 'ow-bored',
+      prompt: 'Open on a random boring day',
+      title: 'Plot twist: send a meme.',
+      message:
+        'Friendly reminder that our unexpected group-chat friendship has zero expiry date. Text me anytime—even if it’s just nonsense at 2 AM.',
+      tag: 'Anytime Pass',
+    },
+    {
+      id: 'ow-next',
+      prompt: 'Open on your next birthday',
+      title: 'Still here, still your buddy.',
+      message:
+        'No matter what changes over the next 365 days, I hope we’re still laughing, checking in, and celebrating December 23rd together.',
+      tag: 'Forever Pact',
+    },
+  ] satisfies OpenWhenNote[],
+  giftBox: {
+    voucherTitle: 'Official Forever Buddy Voucher',
+    voucherSubtitle: 'Valid for Fariha · Dec 23 & Every Day After',
+    perks: [
+      '1 Unlimited Coffee / Treat on Me',
+      '24/7 Rant & Overthinking Support Line',
+      'Lifetime Friendship — Zero Expiry Date',
     ],
-    checks: [
-      'Checking empathy levels... overflow (∞)',
-      'Verifying kindness integrity... 100% genuine',
-      'Testing "bro" bond durability... unbreakable',
-      'Deploying birthday wish for Dec 23... READY!',
-    ],
+    serial: 'BRO-1223-FOREVER',
   },
   candles: [
     {
