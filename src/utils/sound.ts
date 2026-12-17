@@ -144,6 +144,73 @@ class SoundEngine {
       harmonic.stop(start + dur + 0.3);
     });
   }
+
+  public playGiftTap(step: number) {
+    const pitch = 420 + step * 130;
+    this.playSoftPop(pitch);
+  }
+
+  public playFistBump() {
+    const ctx = this.getContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    [261.63, 329.63, 392.0, 523.25].forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.035);
+
+      gain.gain.setValueAtTime(0.001, now + idx * 0.035);
+      gain.gain.linearRampToValueAtTime(0.075, now + idx * 0.035 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.035 + 0.55);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + idx * 0.035);
+      osc.stop(now + idx * 0.035 + 0.6);
+    });
+  }
+
+  public playFullBirthdaySong() {
+    const ctx = this.getContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const notes: Array<{ freq: number; time: number; dur: number }> = [
+      // Happy birthday to you
+      { freq: 392.0, time: 0.0, dur: 0.22 },
+      { freq: 392.0, time: 0.25, dur: 0.18 },
+      { freq: 440.0, time: 0.48, dur: 0.4 },
+      { freq: 392.0, time: 0.92, dur: 0.4 },
+      { freq: 523.25, time: 1.36, dur: 0.4 },
+      { freq: 493.88, time: 1.8, dur: 0.72 },
+      // Happy birthday to you
+      { freq: 392.0, time: 2.65, dur: 0.22 },
+      { freq: 392.0, time: 2.9, dur: 0.18 },
+      { freq: 440.0, time: 3.13, dur: 0.4 },
+      { freq: 392.0, time: 3.57, dur: 0.4 },
+      { freq: 587.33, time: 4.01, dur: 0.4 },
+      { freq: 523.25, time: 4.45, dur: 0.75 },
+    ];
+
+    notes.forEach(({ freq, time, dur }) => {
+      const start = now + time;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, start);
+
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.linearRampToValueAtTime(0.075, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + dur + 0.2);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + dur + 0.24);
+    });
+  }
 }
 
 export const soundEngine = new SoundEngine();
