@@ -192,13 +192,47 @@ export const BIRTHDAY_CONFIG = {
     },
   ] satisfies CandleItem[],
   letter: {
-    salutation: 'Dear Fariha (Bro),',
+    salutation: 'Brooooo, Happy Birthdayyyyyyyyy! ❤️',
     paragraphs: [
-      'Happy Birthday, buddy. December 23rd deserves more than a rushed message buried in a chat thread, so I wanted to build you a little corner of the internet that belongs only to you.',
-      'It still makes me smile how randomly we met in that group chat—two people who had no idea they were about to gain one of their favorite humans. Out of all the chaotic messages that could’ve scrolled past, finding a friend like you was pure luck.',
-      'Thank you for being so effortlessly empathetic and genuinely kind. You’re the kind of person who makes heavy days lighter just by showing up and being yourself. Never lose that softness or that humor.',
-      'Whatever comes next in life—new chapters, busy weeks, quiet days—I genuinely hope our friendship lasts forever. Happy 23rd of December, bro. Have the happiest year ahead.',
+      {
+        text: "First of all, I want you to know that I haven't forgotten you. Even though I have been offline and a little unavailable lately, it doesn't mean I have become disconnected or detached from you. I have just been trying to figure out my life, deal with things, and find my way through everything. But trust me, you cross my mind more often than you probably know. I may not always be present, but that doesn't mean you are any less important to me.",
+      },
+      {
+        text: "And of course, I haven't forgotten your birthday either. How could I?",
+      },
+      {
+        text: "I am genuinely glad that we met. Sometimes I still smile when I think about how randomly we met in that group. It's funny how some people enter our lives without any special plan, yet somehow become such a beautiful part of our journey. I feel lucky to have met you, and even luckier to have you in my life.",
+      },
+      {
+        text: "I don't know what the future holds or where life will take us, but I sincerely hope that as long as I am alive, I get to wish you on your birthday every year. I want to keep you in my life for a long, long time. I want to be there to celebrate your little victories, listen to your stories, share random conversations, laugh at stupid things, and remind you how special you are.",
+      },
+      {
+        text: 'Some people are not part of our everyday routine, but they still hold a special place in our hearts. And I hope you know that you are one of those people to me.',
+      },
+      {
+        text: "I am sorry for being unavailable and not being as present as I should have been. I know I cannot always explain my absence, but please don't mistake it for a lack of care. I am still here, cheering for you, wishing good things for you, and hoping life treats you kindly.",
+      },
+      {
+        text: "You deserve all the happiness, love, peace, success, and beautiful little moments this world has to offer. I hope this new chapter of your life brings you closer to everything your heart quietly wishes for. May you never have to shrink yourself to fit into places where you don't belong. May you always find reasons to smile, people who understand you, and a life that feels like your own.",
+      },
+      {
+        text: 'And I hope I can become a better friend, a more present person, and someone you can always count on. I will try my best to become your best buddy, because honestly, I want to keep this friendship for as long as life allows.',
+      },
+      {
+        text: 'If life is a collection of random encounters, meeting you is definitely one of my favourite coincidences.',
+        highlight: true,
+      },
+      {
+        text: 'Thank you for being you, bro. I am really glad our paths crossed.',
+      },
+      {
+        text: 'Happy Birthday once again! Keep smiling, keep growing, keep being your wonderful self. And please remember, no matter how busy or complicated life gets, I will always be happy that I met you.',
+      },
+      {
+        text: "Here's to many more birthdays, countless conversations, endless laughter, and a friendship that hopefully lasts a lifetime.",
+      },
     ],
+    closing: 'Love you, brooooo! ❤️',
     signOff: 'Always in your corner,',
     senderName: 'Your Buddy',
     ps: 'P.S. Zero refunds on being my bro forever.',

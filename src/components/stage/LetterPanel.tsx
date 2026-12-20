@@ -9,64 +9,105 @@ interface LetterPanelProps {
   onNext: () => void;
 }
 
+function wrapParagraphLines(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number
+): string[] {
+  const words = text.split(' ');
+  const lines: string[] = [];
+  let current = '';
+
+  for (const word of words) {
+    const test = current ? `${current} ${word}` : word;
+    if (ctx.measureText(test).width > maxWidth) {
+      if (current) lines.push(current);
+      current = word;
+    } else {
+      current = test;
+    }
+  }
+  if (current) lines.push(current);
+  return lines;
+}
+
 function downloadKeepsakeCard() {
   const canvas = document.createElement('canvas');
-  canvas.width = 1200;
-  canvas.height = 760;
+  const width = 1200;
+  const maxWidth = 920;
+
+  // Measure height dynamically so all 12 paragraphs fit cleanly
+  const measureCanvas = document.createElement('canvas');
+  const mctx = measureCanvas.getContext('2d');
+  if (!mctx) return;
+
+  const renderedBlocks: Array<{ lines: string[]; highlight?: boolean }> = [];
+  let totalTextHeight = 0;
+
+  for (const para of BIRTHDAY_CONFIG.letter.paragraphs) {
+    mctx.font = para.highlight ? 'bold 22px Georgia, serif' : '21px Georgia, serif';
+    const lines = wrapParagraphLines(mctx, para.text, maxWidth);
+    renderedBlocks.push({ lines, highlight: para.highlight });
+    totalTextHeight += lines.length * 31 + 16;
+  }
+
+  const height = Math.max(900, 320 + totalTextHeight + 130);
+  canvas.width = width;
+  canvas.height = height;
+
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
   // Velvet background
-  const bg = ctx.createLinearGradient(0, 0, 1200, 760);
+  const bg = ctx.createLinearGradient(0, 0, width, height);
   bg.addColorStop(0, '#1D1128');
   bg.addColorStop(1, '#110B16');
   ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, 1200, 760);
+  ctx.fillRect(0, 0, width, height);
 
   // Ivory keepsake sheet
   ctx.fillStyle = '#FBF6EE';
-  ctx.fillRect(72, 68, 1056, 624);
+  ctx.fillRect(64, 60, width - 128, height - 120);
 
   // Gold border
   ctx.strokeStyle = '#E5B85C';
   ctx.lineWidth = 3;
-  ctx.strokeRect(90, 86, 1020, 588);
+  ctx.strokeRect(82, 78, width - 164, height - 156);
 
   // Header tag
   ctx.fillStyle = '#B4691E';
   ctx.font = '600 18px monospace';
-  ctx.fillText('DEC 23  //  FOREVER PACT', 135, 148);
+  ctx.fillText('DEC 23  //  FOREVER PACT', 130, 138);
 
-  // Title
+  // Salutation
   ctx.fillStyle = '#1C1423';
-  ctx.font = 'italic 700 44px Georgia, serif';
-  ctx.fillText('Happy Birthday, Fariha (Bro).', 135, 212);
+  ctx.font = 'italic 700 38px Georgia, serif';
+  ctx.fillText(BIRTHDAY_CONFIG.letter.salutation, 130, 200);
 
-  // Body lines wrapped cleanly
-  ctx.fillStyle = '#2B2036';
-  ctx.font = '23px Georgia, serif';
-  const text = BIRTHDAY_CONFIG.letter.paragraphs.join(' ');
-  const words = text.split(' ');
-  let line = '';
-  let y = 278;
-  const maxWidth = 920;
-
-  for (const word of words) {
-    const testLine = line + word + ' ';
-    if (ctx.measureText(testLine).width > maxWidth) {
-      ctx.fillText(line.trim(), 135, y);
-      line = word + ' ';
-      y += 35;
-    } else {
-      line = testLine;
+  // Body paragraphs
+  let y = 258;
+  for (const block of renderedBlocks) {
+    ctx.fillStyle = block.highlight ? '#1C1423' : '#2B2036';
+    ctx.font = block.highlight ? 'bold 22px Georgia, serif' : '21px Georgia, serif';
+    for (const line of block.lines) {
+      ctx.fillText(line, 130, y);
+      y += 31;
     }
+    y += 16;
   }
-  if (line.trim()) ctx.fillText(line.trim(), 135, y);
 
-  // Signature
+  // Closing & signature
+  ctx.fillStyle = '#1C1423';
+  ctx.font = 'italic 700 26px Georgia, serif';
+  ctx.fillText(BIRTHDAY_CONFIG.letter.closing, 130, y + 14);
+
   ctx.fillStyle = '#B4691E';
-  ctx.font = '600 20px monospace';
-  ctx.fillText(`${BIRTHDAY_CONFIG.letter.signOff} ${BIRTHDAY_CONFIG.letter.senderName}`, 135, 625);
+  ctx.font = '600 18px monospace';
+  ctx.fillText(
+    `${BIRTHDAY_CONFIG.letter.signOff} ${BIRTHDAY_CONFIG.letter.senderName}`,
+    130,
+    y + 58
+  );
 
   const link = document.createElement('a');
   link.download = 'Fariha-Dec23-Keepsake.png';
@@ -156,14 +197,27 @@ export const LetterPanel: React.FC<LetterPanelProps> = ({ ritualCompleted, onNex
           </span>
         </div>
 
-        <p className="mt-3 font-display text-lg sm:text-xl italic text-[#1C1423]">
+        <p className="mt-3 font-display text-lg sm:text-xl italic font-semibold text-[#1C1423]">
           {BIRTHDAY_CONFIG.letter.salutation}
         </p>
 
-        <div className="mt-2.5 space-y-2.5 text-[13px] leading-[1.6] text-[#1C1423]/84">
+        <div className="letter-scroll mt-3 max-h-[285px] sm:max-h-[310px] space-y-3 overflow-y-auto pr-3 text-[13.5px] leading-[1.66] text-[#1C1423]/86">
           {BIRTHDAY_CONFIG.letter.paragraphs.map((para, i) => (
-            <p key={i}>{para}</p>
+            <p
+              key={i}
+              className={
+                para.highlight
+                  ? 'rounded-xl border-l-2 border-[#D98B2B] bg-[#F7C86A]/18 px-3.5 py-2.5 font-semibold text-[#1C1423]'
+                  : undefined
+              }
+            >
+              {para.text}
+            </p>
           ))}
+
+          <p className="pt-1 font-display text-base font-semibold italic text-[#1C1423]">
+            {BIRTHDAY_CONFIG.letter.closing}
+          </p>
         </div>
 
         <div className="mt-3.5 flex flex-wrap items-end justify-between gap-2 border-t border-[rgba(28,20,35,0.1)] pt-2.5">
