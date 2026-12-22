@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { RotateCcw, Sparkles, Volume2, VolumeX } from 'lucide-react';
-import { CelebrationBackdrop } from './components/CelebrationBackdrop';
+import { RotateCcw, Sparkles, Volume2, VolumeX, Wand2 } from 'lucide-react';
+import { CelebrationBackdrop, triggerSkyFireworks } from './components/CelebrationBackdrop';
 import { PrologueGate } from './components/PrologueGate';
 import { HeroExperience } from './components/HeroExperience';
 import { soundEngine } from './utils/sound';
@@ -47,6 +47,19 @@ export function App() {
             </div>
 
             <div className="pointer-events-auto flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playPing();
+                  triggerSkyFireworks(4);
+                }}
+                aria-label="Launch sky fireworks"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(247,200,106,0.28)] bg-[#1B1126]/80 px-3 py-1.5 font-mono text-xs text-[#FFE7A8] backdrop-blur-md transition-colors hover:border-[#F7C86A] hover:bg-[#F7C86A]/15 cursor-pointer"
+              >
+                <Wand2 className="h-3 w-3 text-[#F7C86A]" />
+                <span className="hidden sm:inline">Fireworks</span>
+              </button>
+
               <button
                 type="button"
                 onClick={handleReplay}
