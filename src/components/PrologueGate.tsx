@@ -5,6 +5,7 @@ import { BIRTHDAY_CONFIG } from '../data/fariha';
 import { MagneticButton } from './MagneticButton';
 import { soundEngine } from '../utils/sound';
 import { launchSpark } from '../utils/celebration';
+import { triggerSkyFireworks } from './CelebrationBackdrop';
 
 interface PrologueGateProps {
   onEnter: () => void;
@@ -13,6 +14,8 @@ interface PrologueGateProps {
 export const PrologueGate: React.FC<PrologueGateProps> = ({ onEnter }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
+  const leftCurtainRef = useRef<HTMLDivElement>(null);
+  const rightCurtainRef = useRef<HTMLDivElement>(null);
   const [typingDone, setTypingDone] = useState(false);
   const [exiting, setExiting] = useState(false);
 
@@ -45,6 +48,7 @@ export const PrologueGate: React.FC<PrologueGateProps> = ({ onEnter }) => {
       (rect.left + rect.width / 2) / window.innerWidth,
       (rect.top + rect.height / 2) / window.innerHeight
     );
+    triggerSkyFireworks(3);
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) {
@@ -57,43 +61,61 @@ export const PrologueGate: React.FC<PrologueGateProps> = ({ onEnter }) => {
     });
 
     tl.to(cardRef.current, {
-      y: -28,
+      y: -24,
       opacity: 0,
       scale: 0.96,
-      duration: 0.45,
+      duration: 0.38,
       ease: 'power3.in',
-    }).to(
-      containerRef.current,
-      {
-        opacity: 0,
-        duration: 0.3,
-        ease: 'power2.out',
-      },
-      '-=0.15'
-    );
+    })
+      .to(
+        leftCurtainRef.current,
+        {
+          xPercent: -102,
+          duration: 0.85,
+          ease: 'expo.inOut',
+        },
+        '-=0.08'
+      )
+      .to(
+        rightCurtainRef.current,
+        {
+          xPercent: 102,
+          duration: 0.85,
+          ease: 'expo.inOut',
+        },
+        '<'
+      );
   };
 
   return (
     <div
       ref={containerRef}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-transparent px-5"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-transparent px-5 overflow-hidden"
       role="dialog"
       aria-modal="true"
       aria-label="Birthday keepsake invitation for Fariha"
     >
-      {/* Soft warm radial aura letting background bokeh shine cleanly */}
+      {/* Parting Velvet & Gold Satin Ribbon Curtains */}
       <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(circle at 50% 45%, rgba(247,200,106,0.14) 0%, rgba(255,148,168,0.06) 35%, transparent 72%)',
-        }}
-      />
+        ref={leftCurtainRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 left-0 w-1/2 border-r border-[#F7C86A]/35 bg-gradient-to-r from-[#130B1B]/72 to-[#1D1128]/58 backdrop-blur-[2px]"
+      >
+        <div className="absolute inset-y-0 right-1.5 w-[2px] bg-gradient-to-b from-transparent via-[#F7C86A]/45 to-transparent" />
+      </div>
+
+      <div
+        ref={rightCurtainRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 right-0 w-1/2 border-l border-[#F7C86A]/35 bg-gradient-to-l from-[#130B1B]/72 to-[#1D1128]/58 backdrop-blur-[2px]"
+      >
+        <div className="absolute inset-y-0 left-1.5 w-[2px] bg-gradient-to-b from-transparent via-[#F7C86A]/45 to-transparent" />
+      </div>
 
       {/* Luxury Keepsake Invitation Card */}
       <div
         ref={cardRef}
-        className="relative w-full max-w-lg rounded-[2rem] border border-[rgba(247,200,106,0.28)] bg-gradient-to-b from-[#231630]/95 via-[#1B1126]/95 to-[#150D1E]/95 p-7 sm:p-10 shadow-[0_40px_90px_-18px_rgba(0,0,0,0.8),0_0_60px_-15px_rgba(247,200,106,0.18)] backdrop-blur-2xl"
+        className="relative z-10 w-full max-w-lg rounded-[2rem] border border-[rgba(247,200,106,0.3)] bg-gradient-to-b from-[#231630]/95 via-[#1B1126]/95 to-[#150D1E]/95 p-7 sm:p-10 shadow-[0_40px_90px_-18px_rgba(0,0,0,0.8),0_0_60px_-15px_rgba(247,200,106,0.22)] backdrop-blur-2xl"
       >
         {/* Inner delicate hairline frame */}
         <div className="pointer-events-none absolute inset-3 rounded-[1.4rem] border border-[rgba(247,200,106,0.12)]" />
@@ -135,7 +157,7 @@ export const PrologueGate: React.FC<PrologueGateProps> = ({ onEnter }) => {
             <span>{BIRTHDAY_CONFIG.prologue.cta}</span>
           </MagneticButton>
           <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#FDF8F0]/40">
-            Tap to celebrate · 4 interactive keepsakes inside
+            Tap to celebrate · 6 interactive keepsakes inside
           </span>
         </div>
       </div>
