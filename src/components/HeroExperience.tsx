@@ -28,9 +28,27 @@ const TABS: Array<{ id: HeroTab; code: string; label: string; icon: React.ReactN
 export const HeroExperience: React.FC<HeroExperienceProps> = ({ entered }) => {
   const containerRef = useRef<HTMLElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const stageShellRef = useRef<HTMLDivElement>(null);
 
   const [activeTab, setActiveTab] = useState<HeroTab>('origin');
   const [ritualCompleted, setRitualCompleted] = useState(false);
+
+  const handleStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!stageShellRef.current) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const rect = stageShellRef.current.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    stageShellRef.current.style.setProperty('--mx', `${x}px`);
+    stageShellRef.current.style.setProperty('--my', `${y}px`);
+    stageShellRef.current.style.setProperty('--glow-opacity', '1');
+  };
+
+  const handleStagePointerLeave = () => {
+    if (!stageShellRef.current) return;
+    stageShellRef.current.style.setProperty('--glow-opacity', '0');
+  };
 
   useEffect(() => {
     if (!entered) return;
@@ -137,7 +155,22 @@ export const HeroExperience: React.FC<HeroExperienceProps> = ({ entered }) => {
 
         {/* Centered Luxury Keepsake Stage */}
         <div className="hero-stage-card mt-5 w-full max-w-3xl text-left">
-          <div className="relative flex min-h-[405px] flex-col justify-between rounded-[2rem] border border-[rgba(247,200,106,0.28)] bg-gradient-to-b from-[#241731]/94 via-[#1B1126]/95 to-[#150D1E]/95 p-6 sm:p-7 shadow-[0_40px_90px_-20px_rgba(0,0,0,0.8),0_0_55px_-16px_rgba(247,200,106,0.2)] backdrop-blur-2xl">
+          <div
+            ref={stageShellRef}
+            onPointerMove={handleStagePointerMove}
+            onPointerLeave={handleStagePointerLeave}
+            className="relative flex min-h-[405px] flex-col justify-between overflow-hidden rounded-[2rem] border border-[rgba(247,200,106,0.28)] bg-gradient-to-b from-[#241731]/94 via-[#1B1126]/95 to-[#150D1E]/95 p-6 sm:p-7 shadow-[0_40px_90px_-20px_rgba(0,0,0,0.8),0_0_55px_-16px_rgba(247,200,106,0.2)] backdrop-blur-2xl"
+          >
+            {/* Moving Specular Gold Rim-Light following pointer */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 transition-opacity duration-500"
+              style={{
+                opacity: 'var(--glow-opacity, 0)',
+                background:
+                  'radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(247,200,106,0.14), rgba(255,148,168,0.05) 35%, transparent 65%)',
+              }}
+            />
             <div className="pointer-events-none absolute inset-2.5 rounded-[1.5rem] border border-[rgba(247,200,106,0.09)]" />
 
             <div ref={panelRef} className="relative z-10 flex h-full flex-1 flex-col">
