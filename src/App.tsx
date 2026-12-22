@@ -1,14 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { RotateCcw, Sparkles, Volume2, VolumeX, Wand2 } from 'lucide-react';
 import { CelebrationBackdrop, triggerSkyFireworks } from './components/CelebrationBackdrop';
 import { PrologueGate } from './components/PrologueGate';
 import { HeroExperience } from './components/HeroExperience';
 import { soundEngine } from './utils/sound';
+import { launchBirthdayCelebration } from './utils/celebration';
 
 export function App() {
   const [entered, setEntered] = useState(false);
   const [soundOn, setSoundOn] = useState(true);
   const [gateKey, setGateKey] = useState(0);
+  const midnightFiredRef = useRef(false);
 
   useEffect(() => {
     document.body.style.overflow = entered ? '' : 'hidden';
@@ -16,6 +18,30 @@ export function App() {
       document.body.style.overflow = '';
     };
   }, [entered]);
+
+  // Silent background timer: launches golden fireworks + confetti right at 00:00 on Dec 23
+  useEffect(() => {
+    const checkMidnight = () => {
+      if (midnightFiredRef.current) return;
+      const now = new Date();
+      const isMidnightDec23 =
+        now.getMonth() === 11 &&
+        now.getDate() === 23 &&
+        now.getHours() === 0 &&
+        now.getMinutes() === 0;
+
+      if (isMidnightDec23) {
+        midnightFiredRef.current = true;
+        triggerSkyFireworks(6);
+        launchBirthdayCelebration();
+        soundEngine.playFullBirthdaySong();
+      }
+    };
+
+    checkMidnight();
+    const timer = window.setInterval(checkMidnight, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const handleToggleSound = () => {
     const next = !soundOn;
