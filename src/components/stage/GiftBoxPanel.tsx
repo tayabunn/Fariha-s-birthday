@@ -3,6 +3,7 @@ import { Check, Gift, RotateCcw, Sparkles } from 'lucide-react';
 import { BIRTHDAY_CONFIG } from '../../data/fariha';
 import { soundEngine } from '../../utils/sound';
 import { launchBirthdayCelebration, launchSpark } from '../../utils/celebration';
+import { triggerSkyFireworks } from '../CelebrationBackdrop';
 
 export const GiftBoxPanel: React.FC = () => {
   const [taps, setTaps] = useState(0);
@@ -27,6 +28,7 @@ export const GiftBoxPanel: React.FC = () => {
     } else {
       soundEngine.playFistBump();
       launchBirthdayCelebration();
+      triggerSkyFireworks(4);
     }
   };
 
