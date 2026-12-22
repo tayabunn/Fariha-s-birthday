@@ -209,6 +209,34 @@
   animation: floatSlow 5s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
 }
 
+@keyframes auroraDriftOne {
+  0%,
+  100% {
+    transform: translate3d(-4%, 0%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(5%, -4%, 0) scale(1.08);
+  }
+}
+
+@keyframes auroraDriftTwo {
+  0%,
+  100% {
+    transform: translate3d(4%, 2%, 0) scale(1.04);
+  }
+  50% {
+    transform: translate3d(-5%, -3%, 0) scale(0.96);
+  }
+}
+
+.aurora-one {
+  animation: auroraDriftOne 18s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.aurora-two {
+  animation: auroraDriftTwo 22s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
 /* Custom Sleek Warm Scrollbar for Stationery Letter */
 .letter-scroll::-webkit-scrollbar {
   width: 5px;
