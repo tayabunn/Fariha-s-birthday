@@ -3,6 +3,7 @@ import { ArrowRight, Mic, MicOff, RotateCcw, Sparkles, Utensils, Wind } from 'lu
 import { BIRTHDAY_CONFIG } from '../../data/fariha';
 import { soundEngine } from '../../utils/sound';
 import { launchBirthdayCelebration, launchSpark } from '../../utils/celebration';
+import { triggerSkyFireworks } from '../CelebrationBackdrop';
 
 interface CakePanelProps {
   ritualCompleted: boolean;
@@ -39,6 +40,7 @@ export const CakePanel: React.FC<CakePanelProps> = ({
     if (allOut && !celebrated) {
       setCelebrated(true);
       launchBirthdayCelebration();
+      triggerSkyFireworks(4);
       soundEngine.playFullBirthdaySong();
       onWishCompleted();
     }
